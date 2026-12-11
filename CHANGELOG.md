@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- R2 mode (in progress, not released): cache mode plus a copy of each YOOtheme image variant in
+  a Cloudflare R2 bucket, served from the bucket's custom domain once uploaded. Credentials come
+  from `EDGE_IMAGES_R2_*` constants or environment variables (WordPress) or the plugin's options
+  (Joomla), never from the theme configuration. Uploads run after the response, a few per request,
+  and pause for five minutes after a failure. Signed with AWS Signature V4, no SDK.
+
 ## [0.3.1] — 2026-12-11
 
 ### Fixed

@@ -73,3 +73,11 @@ namespace YOOtheme;
  * @return T
  */
 function app(string $id) {}
+
+namespace YOOtheme\Image\Listener;
+
+class LoadImageUrl
+{
+    /** @param array<string, string> $params */
+    public static function getCacheKey(string $file, array $params): string {}
+}

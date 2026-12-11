@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace YooEdge;
 
+use YooEdge\R2\Index;
+use YooEdge\R2\Settings;
+use YooEdge\R2\Uploader;
 use YOOtheme\Config;
 use YOOtheme\Http\Request;
 use YOOtheme\Http\Response;
+use YOOtheme\Path;
 
 use function YOOtheme\app;
 
@@ -51,10 +55,39 @@ final class CacheHeaders
                 }
             }
 
+            // R2 mode: YOOtheme writes the new variant while it sends the body; upload it after.
+            $settings = Settings::current();
+            $variant = self::variant($request->getUri()->getPath(), $request->getQueryParams());
+            if (
+                $settings !== null
+                && $variant !== null
+                && Mode::r2($config->get(Mode::CONFIG_KEY), (bool) $config->get(Mode::PRETTY_URLS_KEY))
+                && $settings->usable()
+            ) {
+                Uploader::queue($variant, $settings, rtrim(Path::resolve((string) $config->get('image.cacheDir')), '/'), ResolveListener::usageDir($config));
+            }
+
             return $response->withHeader('Cache-Control', self::VALUE);
         }
 
         return $response;
+    }
+
+    /**
+     * The variant path (`xx/name-key.ext`) of an image route request.
+     *
+     * @param array<string, mixed> $query
+     */
+    public static function variant(string $path, array $query): ?string
+    {
+        $route = $query['p'] ?? $query['yootheme'] ?? '';
+        $route = is_string($route) && str_starts_with($route, 'cache/') ? substr($route, 6) : null;
+
+        if ($route === null && preg_match('#/yootheme/cache/([^/]+/[^/]+)$#', $path, $m) === 1) {
+            $route = rawurldecode($m[1]);
+        }
+
+        return $route !== null && Index::valid($route) ? $route : null;
     }
 
     /**

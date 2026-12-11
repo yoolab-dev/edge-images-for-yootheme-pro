@@ -17,8 +17,8 @@ it('is idempotent and appends when Image URLs is missing', function () {
         ->and(array_keys(CustomizerField::insert(['x' => []])))->toBe(['x', 'edge_images']);
 });
 
-it('offers off, test, on and cache', function () {
-    expect(array_values(CustomizerField::field()['options']))->toBe(['', 'test', 'on', 'cache']);
+it('offers off, test, on, cache and r2', function () {
+    expect(array_values(CustomizerField::field()['options']))->toBe(['', 'test', 'on', 'cache', 'r2']);
 });
 
 it('completes a path with the site scheme and host for the zone check', function () {

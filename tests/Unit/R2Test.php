@@ -7,31 +7,6 @@ use YooEdge\R2\Check;
 use YooEdge\R2\Client;
 use YooEdge\R2\Settings;
 
-const EDGE_R2_ACCOUNT = '0123456789abcdef0123456789abcdef';
-
-function edgeR2Settings(array $over = []): Settings
-{
-    $values = $over + [
-        'EDGE_IMAGES_R2_ACCOUNT_ID' => EDGE_R2_ACCOUNT,
-        'EDGE_IMAGES_R2_ACCESS_KEY_ID' => 'AKIDEXAMPLE',
-        'EDGE_IMAGES_R2_SECRET_ACCESS_KEY' => 'top-secret-value',
-        'EDGE_IMAGES_R2_BUCKET' => 'edge-test',
-        'EDGE_IMAGES_R2_PUBLIC_URL' => 'https://img.example.net/',
-    ];
-
-    return Settings::resolve(fn(string $n) => $values[$n] ?? null, fn() => null);
-}
-
-/** Records every request; answers from $answer(method, url). */
-function edgeR2Transport(callable $answer, array &$log): void
-{
-    Http::useTransport(function (string $method, string $url, array $headers, string $body, int $timeout) use ($answer, &$log): array {
-        $log[] = compact('method', 'url', 'headers', 'body');
-
-        return $answer($method, $url) + ['type' => '', 'body' => '', 'error' => ''];
-    });
-}
-
 afterEach(fn() => Http::useTransport(null));
 
 it('takes constants first, then environment, then CMS parameters', function () {

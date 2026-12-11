@@ -97,6 +97,17 @@ final class Settings
         return $p;
     }
 
+    /** Identifies the bucket configuration (never the credentials): a new one gets a new index. */
+    public function fingerprint(): string
+    {
+        return substr(hash('sha256', implode('|', [$this->accountId, $this->bucket, $this->publicUrl, $this->prefix])), 0, 12);
+    }
+
+    public function usable(): bool
+    {
+        return $this->problems() === [];
+    }
+
     public function secret(): string
     {
         return $this->secretAccessKey;

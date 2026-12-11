@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace YooEdge;
 
+use YooEdge\R2\Check;
+use YooEdge\R2\Client;
+use YooEdge\R2\Index;
+use YooEdge\R2\Settings;
 use YOOtheme\Config;
 use YOOtheme\Path;
 use YOOtheme\Storage;
@@ -18,6 +22,7 @@ final class CustomizerField
     /** Public site root URL, set by the CMS adapters (YOOtheme only keeps the base path). */
     public const SITE_URL_KEY = 'edgeimages.siteUrl';
     private const FIELDS = 'customizer.panels.advanced.fields';
+    public const R2_STORAGE_KEY = 'edge_images.r2_check';
     public const CACHE_NEEDS_PRETTY_URLS = 'Cache mode is inactive on this site: it needs WordPress permalinks'
         . ' or Joomla SEF URLs with URL rewriting.';
 
@@ -37,6 +42,9 @@ final class CustomizerField
 
         if (!$this->config->get(Mode::PRETTY_URLS_KEY)) {
             $fields[self::NAME]['description'] .= ' ' . self::CACHE_NEEDS_PRETTY_URLS;
+        }
+        if ($this->config->get(Mode::CONFIG_KEY) === Mode::R2) {
+            $fields[self::NAME]['description'] .= ' ' . $this->r2Status();
         }
         $this->config->set(self::FIELDS, $fields);
     }
@@ -61,6 +69,49 @@ final class CustomizerField
         }
 
         return $status;
+    }
+
+    /** Only when R2 mode is selected: the check writes a probe object (one Class A operation). */
+    private function r2Status(): string
+    {
+        $settings = Settings::current();
+
+        if ($settings === null) {
+            return 'R2: not available on this site.';
+        }
+        if (!$settings->usable()) {
+            return 'R2: ' . self::r2Describe(['ok' => false, 'reason' => 'missing or invalid: ' . implode(', ', $settings->problems()), 'at' => 0], 0);
+        }
+
+        $storage = app(Storage::class);
+        $cached = $storage->get(self::R2_STORAGE_KEY);
+        $cached = is_array($cached) && ($cached['fingerprint'] ?? '') === $settings->fingerprint() ? $cached : null;
+        $now = time();
+
+        if ($cached === null || $now - (int) ($cached['at'] ?? 0) > ($cached['ok'] ?? false ? ZoneCheck::TTL_OK : ZoneCheck::TTL_FAIL)) {
+            $result = Check::run($settings, new Client($settings), [Check::class, 'fetch'], $now);
+            $cached = ['ok' => $result['ok'], 'reason' => $result['reason'], 'at' => $now, 'fingerprint' => $settings->fingerprint()];
+            $storage->set(self::R2_STORAGE_KEY, $cached);
+
+            if (!$result['ok']) {
+                Log::warn('r2_check_failed', ['reason' => Log::clip($result['reason'])]);
+            }
+        }
+
+        $index = Index::forSettings(ResolveListener::usageDir($this->config), $settings);
+
+        return 'R2: ' . self::r2Describe(['ok' => (bool) $cached['ok'], 'reason' => (string) $cached['reason'], 'at' => (int) $cached['at']], $index->count());
+    }
+
+    /** @param array{ok: bool, reason: string, at: int} $status */
+    public static function r2Describe(array $status, int $uploaded): string
+    {
+        $text = $status['ok']
+            ? $status['reason'] . '. ' . number_format($uploaded) . ' variants uploaded so far; new ones are copied after their first view.'
+            : 'not working, images stay on this server (' . $status['reason'] . '). Set EDGE_IMAGES_R2_* in wp-config.php,'
+                . ' the environment, or the Joomla plugin options.';
+
+        return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     /** Url::to returns a path; complete it with the site's scheme and host. */
@@ -107,13 +158,15 @@ final class CustomizerField
                 . ' generating them on this server; enable Transformations for the zone in Cloudflare first.'
                 . ' Test only changes requests that send the X-Edge-Images header.'
                 . ' Cache keeps YOOtheme\'s images but gives each one a stable URL that any CDN or page cache'
-                . ' can keep for a year.',
+                . ' can keep for a year. R2 also copies each variant to your Cloudflare R2 bucket and serves'
+                . ' it from the bucket\'s domain.',
             'type' => 'select',
             'options' => [
                 'Off' => Mode::OFF,
                 'Test (X-Edge-Images header only)' => Mode::TEST,
                 'On' => Mode::ON,
                 'Cache (stable, long-lived image URLs)' => Mode::CACHE,
+                'R2 (cache mode + copy variants to a Cloudflare R2 bucket)' => Mode::R2,
             ],
         ];
     }
