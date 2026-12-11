@@ -14,6 +14,7 @@ use YooEdge\CustomizerField;
 use YooEdge\Http;
 use YooEdge\Mode;
 use YooEdge\OriginFallback;
+use YooEdge\R2\Settings as R2Settings;
 use YOOtheme\Application;
 use YOOtheme\Config;
 
@@ -55,22 +56,43 @@ final class EdgeImages extends CMSPlugin implements SubscriberInterface
         Application::getInstance()->load(dirname(__DIR__, 2) . '/modules/*/bootstrap.php');
         // Uri::root() is the site root also in the administrator, where the customizer runs.
         app(Config::class)->set(CustomizerField::SITE_URL_KEY, Uri::root());
-        Http::useTransport([self::class, 'get']);
+        Http::useTransport([self::class, 'request']);
+        // R2 mode: environment variables first, then this plugin's parameters. Never the theme config.
+        R2Settings::use(R2Settings::resolve(
+            static fn(string $name): ?string => null,
+            static fn(string $name): ?string => getenv($name) ?: null,
+            $this->r2Params(),
+        ));
+    }
+
+    /** @return array<string, string> */
+    private function r2Params(): array
+    {
+        $params = [];
+        foreach (array_keys(R2Settings::NAMES) as $key) {
+            $params[$key] = (string) $this->params->get('r2_' . $key, '');
+        }
+
+        return $params;
     }
 
     /**
-     * Zone-check GET through Joomla's HTTP client: no redirects, short timeout.
+     * Zone check and R2 through Joomla's HTTP client: no redirects, short timeout.
      *
+     * @param array<string, string> $headers
      * @return array{status: int, type: string, body: string, error: string}
      */
-    public static function get(string $url, int $timeout): array
+    public static function request(string $method, string $url, array $headers, string $body, int $timeout): array
     {
         try {
-            $response = (new HttpFactory())->getHttp(['follow_location' => false])->get(
-                $url,
-                ['Accept' => 'application/json', 'User-Agent' => Http::USER_AGENT],
-                $timeout,
-            );
+            $http = (new HttpFactory())->getHttp(['follow_location' => false]);
+            $response = match ($method) {
+                'GET' => $http->get($url, $headers, $timeout),
+                'HEAD' => $http->head($url, $headers, $timeout),
+                'PUT' => $http->put($url, $body, $headers, $timeout),
+                'DELETE' => $http->delete($url, $headers, $timeout),
+                default => throw new \InvalidArgumentException("unsupported method {$method}"),
+            };
         } catch (\Throwable $e) {
             return ['status' => 0, 'type' => '', 'body' => '', 'error' => $e->getMessage()];
         }

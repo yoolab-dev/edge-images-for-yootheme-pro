@@ -12,4 +12,16 @@
         <folder>modules</folder>
         <folder>vendor</folder>
     </files>
+    <config>
+        <fields name="params">
+            <fieldset name="r2" label="R2 storage (optional)" description="Copies YOOtheme's generated image variants to a Cloudflare R2 bucket. Environment variables EDGE_IMAGES_R2_* take precedence over these fields.">
+                <field name="r2_accountId" type="text" label="Cloudflare account ID" filter="string" />
+                <field name="r2_accessKeyId" type="text" label="R2 access key ID" filter="string" autocomplete="off" />
+                <field name="r2_secretAccessKey" type="password" label="R2 secret access key" filter="raw" autocomplete="new-password" />
+                <field name="r2_bucket" type="text" label="Bucket name" filter="string" />
+                <field name="r2_publicUrl" type="url" label="Public URL (custom domain)" filter="url" validate="url" scheme="https" />
+                <field name="r2_prefix" type="text" label="Key prefix" default="yootheme-cache" filter="string" />
+            </fieldset>
+        </fields>
+    </config>
 </extension>

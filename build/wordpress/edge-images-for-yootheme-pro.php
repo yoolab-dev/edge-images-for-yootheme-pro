@@ -16,6 +16,7 @@ use YooEdge\CustomizerField;
 use YooEdge\Http;
 use YooEdge\Mode;
 use YooEdge\OriginFallback;
+use YooEdge\R2\Settings as R2Settings;
 use YOOtheme\Application;
 use YOOtheme\Config;
 
@@ -51,13 +52,15 @@ add_action('after_setup_theme', function () {
 
     Application::getInstance()->load(__DIR__ . '/modules/*/bootstrap.php');
     app(Config::class)->set(CustomizerField::SITE_URL_KEY, home_url('/'));
-    // Zone-check GET through the WordPress HTTP API: no redirects, short timeout.
-    Http::useTransport(static function (string $url, int $timeout): array {
-        $response = wp_remote_get($url, [
+    // Zone check and R2 through the WordPress HTTP API: no redirects, short timeout.
+    Http::useTransport(static function (string $method, string $url, array $headers, string $body, int $timeout): array {
+        $response = wp_remote_request($url, [
+            'method' => $method,
             'timeout' => $timeout,
             'redirection' => 0,
-            'user-agent' => Http::USER_AGENT,
-            'headers' => ['Accept' => 'application/json'],
+            'user-agent' => $headers['User-Agent'] ?? Http::USER_AGENT,
+            'headers' => array_diff_key($headers, ['User-Agent' => true]),
+            'body' => $body === '' ? null : $body,
             'limit_response_size' => Http::MAX_BODY,
         ]);
 
@@ -74,4 +77,9 @@ add_action('after_setup_theme', function () {
             'error' => '',
         ];
     });
+    // R2 mode: constants in wp-config.php first, then environment variables. Never the theme config.
+    R2Settings::use(R2Settings::resolve(
+        static fn(string $name): ?string => defined($name) ? (string) constant($name) : null,
+        static fn(string $name): ?string => getenv($name) ?: null,
+    ));
 }, 20);

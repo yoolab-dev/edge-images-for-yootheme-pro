@@ -1,0 +1,11 @@
+{
+ "body_len": 0,
+ "headers": {
+  "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20261211/auto/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=e43b9c929f7cdaec5340601781ea989d23f3326c71faea4adb0de9100ee9dea3",
+  "host": "127.0.0.1:8472",
+  "x-amz-content-sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "x-amz-date": "20261211T194052Z"
+ },
+ "method": "HEAD",
+ "path": "/edge-test/xx/foto%20a%C3%A7%C3%A3o%2B1-9f8e7d6c.jpg"
+}
