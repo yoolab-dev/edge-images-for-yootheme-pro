@@ -3,6 +3,8 @@
  * Plugin Name: Edge Images for YOOtheme Pro
  * Description: Serves YOOtheme Pro's resized images through Cloudflare Image Transformations instead of generating them on your server. Not affiliated with YOOtheme GmbH.
  * Version: {{VERSION}}
+ * Author: Lucas C.S.
+ * Author URI: https://github.com/lucascouts
  * License: MIT
  * License URI: https://opensource.org/license/mit
  * Text Domain: edge-images-for-yootheme-pro

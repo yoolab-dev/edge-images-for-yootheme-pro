@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Author:** Lucas C.S. (https://github.com/lucascouts) in the WordPress plugin header and the
+  Joomla manifest, which showed no author before.
+
 ## [0.3.1] — 2026-12-11
 
 ### Fixed
