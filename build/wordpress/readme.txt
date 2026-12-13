@@ -2,7 +2,7 @@
 Tags: yootheme, cloudflare, images, cdn, cache
 Requires at least: 6.4
 Tested up to: 7.1
-Requires PHP: 8.1
+Requires PHP: 8.3
 Stable tag: {{VERSION}}
 License: MIT
 License URI: https://opensource.org/license/mit

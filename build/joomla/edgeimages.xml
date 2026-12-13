@@ -5,6 +5,7 @@
     <description>Serves YOOtheme Pro's resized images through Cloudflare Image Transformations instead of generating them on your server. Configure it in the YOOtheme customizer: Settings, Advanced, Edge Images. Not affiliated with YOOtheme GmbH.</description>
     <creationDate>{{DATE}}</creationDate>
     <license>MIT</license>
+    <scriptfile>script.php</scriptfile>
     <namespace path="src">Joomla\Plugin\System\EdgeImages</namespace>
     <files>
         <folder plugin="edgeimages">services</folder>

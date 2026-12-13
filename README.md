@@ -153,7 +153,7 @@ from the server. Give `/yootheme/cache/` the same long lifetime there, e.g.:
 
 ## Requirements
 
-- YOOtheme Pro 5.0 (tested 5.0.56/5.0.58), PHP 8.1+, WordPress 6.4+ or Joomla 5.
+- YOOtheme Pro 5.0 (tested 5.0.56/5.0.58), PHP 8.3+, WordPress 6.4+ or Joomla 5.
 - Test/On: the site proxied by Cloudflare with **Images → Transformations → Enable for zone**.
   Free plan: 5,000 unique transformations/month (format/quality do not count), then $0.50/1,000.
 - With **Test** mode: requests that carry `X-Edge-Images` get `Cache-Control: private, no-store`

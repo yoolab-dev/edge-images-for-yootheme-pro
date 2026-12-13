@@ -14,6 +14,10 @@ All notable changes to this project are documented here. The format follows
   (Joomla), never from the theme configuration. Uploads run after the response, a few per request,
   and pause for five minutes after a failure. Signed with AWS Signature V4, no SDK.
 
+### Changed
+
+- **Requires PHP 8.3 or newer** (was 8.1). PHP 8.1 is out of support and 8.2 ends on 2026-12-31. WordPress refuses to activate the plugin on older PHP (`Requires PHP`); on Joomla the installer now refuses to install or update it there.
+
 ## [0.3.1] — 2026-12-11
 
 ### Fixed

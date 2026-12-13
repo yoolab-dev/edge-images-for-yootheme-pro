@@ -1,5 +1,7 @@
 parameters:
     level: 8
+    # The plugin floor (composer.json "php": ">=8.3"): newer syntax is an error even on PHP 8.4.
+    phpVersion: 80300
     paths:
         - modules/yooedge/src
         - modules/yooedge/bootstrap.php
