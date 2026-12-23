@@ -28,7 +28,7 @@ x-vols: &vols
 services:
   db:
     <<: *hard
-    image: mariadb:lts@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    image: mariadb:lts@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
     mem_limit: 1g
     environment:
       MARIADB_ROOT_PASSWORD: root-local
@@ -41,7 +41,7 @@ services:
 
   app:
     <<: *hard
-    image: wordpress@sha256:7aa67f566e296026d1c318fd052d8d32dca54382cf834a8083c147a5ecc53f23
+    image: wordpress@sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e
     mem_limit: 2g
     depends_on: { db: { condition: service_healthy } }
     environment: *env
@@ -51,7 +51,7 @@ services:
 
   cli:
     <<: *hard
-    image: wordpress:cli-php8.4@sha256:362b0110c817e7ac79dafadf7d4b12bd78bf8abd5e136f0c302407f400797c41
+    image: wordpress:cli-php8.4@sha256:7da175c88b14338ff0ca9ae97171681b4c6254bec45a0c74fc8e939381835165
     profiles: [tools]
     user: "33:33"
     network_mode: "service:app"

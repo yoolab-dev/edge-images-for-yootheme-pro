@@ -6,7 +6,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 compose=(docker compose -p yooedge-pilot-jm -f "$here/compose.jm.yml")
-image="mariadb:lts@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba"
+image="mariadb:lts@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021"
 cli() { taskset -c 0-7 "${compose[@]}" exec -T -u www-data app php cli/joomla.php "$@"; }
 plugin_id() { cli extension:list --type=plugin 2>/dev/null | awk '/Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}'; }
 
