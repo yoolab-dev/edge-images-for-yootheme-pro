@@ -5,7 +5,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 compose=(docker compose -p yooedge-pilot -f "$here/compose.yml")
-image="mariadb:lts@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba"
+image="mariadb:lts@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021"
 site="http://localhost:8460"
 lab="http://localhost:8399"
 wp() { taskset -c 0-7 "${compose[@]}" run --rm -T --entrypoint php cli -d memory_limit=1G /usr/local/bin/wp "$@"; }
