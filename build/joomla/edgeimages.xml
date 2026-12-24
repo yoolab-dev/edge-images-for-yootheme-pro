@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <extension type="plugin" group="system" method="upgrade">
-    <name>System - Edge Images for YOOtheme Pro</name>
+    <name>System - Yoolab Edge Images for YOOtheme Pro</name>
+    <author>Lucas C.S.</author>
+    <authorEmail>lucascs@protonmail.com</authorEmail>
+    <authorUrl>https://github.com/lucascouts</authorUrl>
     <version>{{VERSION}}</version>
     <description>Serves YOOtheme Pro's resized images through Cloudflare Image Transformations instead of generating them on your server. Configure it in the YOOtheme customizer: Settings, Advanced, Edge Images. Not affiliated with YOOtheme GmbH.</description>
     <creationDate>{{DATE}}</creationDate>
     <license>MIT</license>
+    <scriptfile>script.php</scriptfile>
     <namespace path="src">Joomla\Plugin\System\EdgeImages</namespace>
     <files>
         <folder plugin="edgeimages">services</folder>
@@ -12,4 +16,21 @@
         <folder>modules</folder>
         <folder>vendor</folder>
     </files>
+    <config>
+        <fields name="params">
+            <fieldset name="r2" label="R2 storage (optional)" description="Copies YOOtheme's generated image variants to a Cloudflare R2 bucket. Environment variables EDGE_IMAGES_R2_* take precedence over these fields.">
+                <field name="r2_accountId" type="text" label="Cloudflare account ID" filter="string" />
+                <field name="r2_accessKeyId" type="text" label="R2 access key ID" filter="string" autocomplete="off" />
+                <field name="r2_secretAccessKey" type="password" label="R2 secret access key" filter="raw" autocomplete="new-password" />
+                <field name="r2_bucket" type="text" label="Bucket name" filter="string" />
+                <field name="r2_publicUrl" type="url" label="Public URL (custom domain)" filter="url" validate="url" scheme="https" />
+                <field name="r2_prefix" type="text" label="Key prefix" default="yootheme-cache" filter="string" />
+            </fieldset>
+        </fields>
+    </config>
+    <!-- Joomla's update feed. bin/build.sh writes this file; attach it to every GitHub release, so
+         "latest" always names the newest. No spaces or line breaks inside <server>. -->
+    <updateservers>
+        <server type="extension" name="Yoolab Edge Images for YOOtheme Pro">https://github.com/yoolab-dev/yoolab-edge-images-for-yootheme-pro/releases/latest/download/yoolab-edge-images-for-yootheme-pro-joomla-update.xml</server>
+    </updateservers>
 </extension>

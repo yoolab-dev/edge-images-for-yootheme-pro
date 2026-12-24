@@ -1,0 +1,15 @@
+{
+ "body_len": 8,
+ "headers": {
+  "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20261211/auto/s3/aws4_request, SignedHeaders=cache-control;content-type;host;x-amz-checksum-crc64nvme;x-amz-content-sha256;x-amz-date;x-amz-sdk-checksum-algorithm, Signature=44403d5aedbfdcbf3a351f091696b0f8cb8d11857da8c4c73a9efb8432c46466",
+  "cache-control": "public, max-age=31536000, immutable",
+  "content-type": "image/webp",
+  "host": "127.0.0.1:8472",
+  "x-amz-checksum-crc64nvme": "E7WkiJECQ90=",
+  "x-amz-content-sha256": "f18d11218e7814319b7a555383d8eaa42b97ae6ec36594f37f1e256b0a386b12",
+  "x-amz-date": "20261211T194050Z",
+  "x-amz-sdk-checksum-algorithm": "CRC64NVME"
+ },
+ "method": "PUT",
+ "path": "/edge-test/xx/photo-1a2b3c4d.webp"
+}

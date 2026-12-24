@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace YooEdge;
 
 /**
- * The customizer setting `~theme.edge_images`: '' (off, default), 'test', 'on' or 'cache'.
+ * The customizer setting `~theme.edge_images`: '' (off, default), 'test', 'on', 'cache' or 'r2'.
  * Test and On are transform mode; Test lets an admin compare both outputs on the live site: only
  * requests that carry the X-Edge-Images header get Cloudflare URLs. Cache keeps YOOtheme's own
- * variants but gives them stable, long-lived URLs any CDN can cache.
+ * variants but gives them stable, long-lived URLs any CDN can cache. R2 is cache mode plus a copy of
+ * each variant in a Cloudflare R2 bucket, served from the bucket's domain once uploaded.
  */
 final class Mode
 {
@@ -16,6 +17,7 @@ final class Mode
     public const TEST = 'test';
     public const ON = 'on';
     public const CACHE = 'cache';
+    public const R2 = 'r2';
     public const CONFIG_KEY = '~theme.edge_images';
     public const TEST_HEADER = 'HTTP_X_EDGE_IMAGES';
     /**
@@ -42,7 +44,13 @@ final class Mode
     /** Cache mode needs URLs that end in the image file, so the CDN sees an image extension. */
     public static function cache(mixed $setting, bool $prettyUrls): bool
     {
-        return $setting === self::CACHE && $prettyUrls;
+        return ($setting === self::CACHE || $setting === self::R2) && $prettyUrls;
+    }
+
+    /** R2 mode builds on cache mode: same URLs until a variant is in the bucket. */
+    public static function r2(mixed $setting, bool $prettyUrls): bool
+    {
+        return $setting === self::R2 && $prettyUrls;
     }
 
     /**

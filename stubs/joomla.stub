@@ -133,6 +133,9 @@ namespace Joomla\Event {
 namespace Joomla\CMS\Plugin {
     abstract class CMSPlugin
     {
+        /** @var \Joomla\Registry\Registry */
+        public $params;
+
         public function getApplication(): \Joomla\CMS\Application\CMSApplication {}
     }
 }
@@ -149,6 +152,12 @@ namespace Joomla\Http {
     {
         /** @param array<string, string> $headers */
         public function get(string $url, array $headers = [], ?int $timeout = null): Response {}
+        /** @param array<string, string> $headers */
+        public function head(string $url, array $headers = [], ?int $timeout = null): Response {}
+        /** @param array<string, string> $headers */
+        public function put(string $url, mixed $data, array $headers = [], ?int $timeout = null): Response {}
+        /** @param array<string, string> $headers */
+        public function delete(string $url, array $headers = [], ?int $timeout = null, mixed $data = null): Response {}
     }
 
     class HttpFactory
@@ -163,5 +172,12 @@ namespace YOOtheme {
     {
         public static function getInstance(): static {}
         public function load(string $path): void {}
+    }
+}
+
+namespace Joomla\Registry {
+    class Registry
+    {
+        public function get(string $path, mixed $default = null): mixed {}
     }
 }

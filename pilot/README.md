@@ -7,7 +7,7 @@ static-lab source volumes, measured without and with Edge Images. Run 2026-12-11
 ```bash
 bin/build.sh wordpress 0.1.0-dev
 pilot/pilot.sh seed && pilot/pilot.sh up          # http://localhost:8460
-pilot/pilot.sh wp plugin activate edge-images-for-yootheme-pro
+pilot/pilot.sh wp plugin activate yoolab-edge-images-for-yootheme-pro
 python3 -I pilot/measure.py native pilot/pages.txt /tmp/native.json
 python3 -I pilot/measure.py edge   pilot/pages.txt /tmp/edge.json [https://<tunnel host>]
 pilot/pilot.sh down                               # volumes stay; destroy --yes removes them

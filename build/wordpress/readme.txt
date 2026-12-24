@@ -1,8 +1,9 @@
-=== Edge Images for YOOtheme Pro ===
+=== Yoolab Edge Images for YOOtheme Pro ===
+Contributors: lucascouts
 Tags: yootheme, cloudflare, images, cdn, cache
 Requires at least: 6.4
-Tested up to: 7.1
-Requires PHP: 8.1
+Tested up to: 7.2
+Requires PHP: 8.3
 Stable tag: {{VERSION}}
 License: MIT
 License URI: https://opensource.org/license/mit
@@ -28,11 +29,11 @@ Safety nets:
 * A zone check under the setting tells you whether Image Transformations is enabled for your site.
 * A quota estimate under the setting shows how many unique transformations your pages ask for this month, against the 5,000 included in Cloudflare's free plan.
 
-Requires YOOtheme Pro 5.0 (sold separately by YOOtheme GmbH). For the On and Test modes the site must be proxied by Cloudflare with Images → Transformations enabled for the zone.
+Requires YOOtheme Pro 5.0.60 or later (sold separately by YOOtheme GmbH). For the On and Test modes the site must be proxied by Cloudflare with Images → Transformations enabled for the zone.
 
-Edge Images for YOOtheme Pro is not affiliated with or endorsed by YOOtheme GmbH. "YOOtheme" is a trademark of its owners. "Cloudflare" is a trademark of Cloudflare, Inc.
+Yoolab Edge Images for YOOtheme Pro is not affiliated with or endorsed by YOOtheme GmbH. "YOOtheme" is a trademark of its owners. "Cloudflare" is a trademark of Cloudflare, Inc.
 
-Source code, issues and a Joomla version: https://github.com/lvl99pro/edge-images-for-yootheme-pro
+Source code, issues and a Joomla version: https://github.com/yoolab-dev/yoolab-edge-images-for-yootheme-pro
 
 == Installation ==
 
@@ -69,9 +70,14 @@ This plugin relies on Cloudflare, Inc. when the **On** or **Test** mode is selec
 
 Cloudflare terms: https://www.cloudflare.com/website-terms/ · privacy policy: https://www.cloudflare.com/privacypolicy/
 
+== Upgrade Notice ==
+
+= 0.4.0 =
+New name and folder. Coming from 0.3.1 or older (GitHub): install and activate this copy, then deactivate and delete the older one. Settings are kept.
+
 == Changelog ==
 
-The full changelog is in CHANGELOG.md on GitHub: https://github.com/lvl99pro/edge-images-for-yootheme-pro/blob/main/CHANGELOG.md
+The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/yoolab-edge-images-for-yootheme-pro/blob/main/CHANGELOG.md
 
 = 0.3.1 =
 * Fix: an image replaced under the same file name now gets new Cloudflare URLs at once, instead of showing the old version until the cache expires.
