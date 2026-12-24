@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <extension type="plugin" group="system" method="upgrade">
     <name>System - Edge Images for YOOtheme Pro</name>
+    <author>Lucas C.S.</author>
+    <authorEmail>lucascs@protonmail.com</authorEmail>
+    <authorUrl>https://github.com/lucascouts</authorUrl>
     <version>{{VERSION}}</version>
     <description>Serves YOOtheme Pro's resized images through Cloudflare Image Transformations instead of generating them on your server. Configure it in the YOOtheme customizer: Settings, Advanced, Edge Images. Not affiliated with YOOtheme GmbH.</description>
     <creationDate>{{DATE}}</creationDate>
