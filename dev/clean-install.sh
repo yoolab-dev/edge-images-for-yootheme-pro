@@ -16,7 +16,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 compose=(docker compose -f "$root/dev/clean-install/compose.yml")
 version="$(tr -d '[:space:]' < "$root/VERSION")"
-product=edge-images-for-yootheme-pro
+product=yoolab-edge-images-for-yootheme-pro
 rc=0
 
 log() { printf 'event=edge_images.clean_install.%s %s\n' "$1" "${2:-}"; }

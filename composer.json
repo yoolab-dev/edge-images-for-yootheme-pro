@@ -1,6 +1,6 @@
 {
     "name": "yooedge/edge-images",
-    "description": "Edge Images for YOOtheme Pro: serve YOOtheme Pro's resized images through Cloudflare Image Transformations.",
+    "description": "Yoolab Edge Images for YOOtheme Pro: serve YOOtheme Pro's resized images through Cloudflare Image Transformations.",
     "type": "project",
     "license": "MIT",
     "require": {

@@ -14,7 +14,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 compose=(docker compose -f "$root/dev/clean-install/compose.yml")
-product=edge-images-for-yootheme-pro
+product=yoolab-edge-images-for-yootheme-pro
 version="$(tr -d '[:space:]' < "$root/VERSION")"
 env_file="${R2_ENV_FILE:-$HOME/.config/edge-images/r2-test.env}"
 prefix_r2="edge-images-livetest-$(date +%s)"

@@ -38,11 +38,11 @@ jm_mode() { # jm_mode <''|test|on|cache>; edits the default site style's YOOthem
         $p["config"] = json_encode($c, JSON_UNESCAPED_SLASHES);
         $db->prepare("UPDATE joom_template_styles SET params=? WHERE id=?")->execute([json_encode($p, JSON_UNESCAPED_SLASHES), $row["id"]]);'
 }
-jm_eid() { docker exec "$jm_c" php cli/joomla.php extension:list --type=plugin 2>/dev/null | awk '/Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}'; }
+jm_eid() { docker exec "$jm_c" php cli/joomla.php extension:list --type=plugin 2>/dev/null | awk '/Yoolab Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}'; }
 
 cleanup() {
     wp_mode '' || true
-    wp plugin deactivate edge-images-for-yootheme-pro >/dev/null || true
+    wp plugin deactivate yoolab-edge-images-for-yootheme-pro >/dev/null || true
     jm_mode '' || true
     local eid; eid="$(jm_eid || true)"
     [[ -n "$eid" ]] && docker exec "$jm_c" php cli/joomla.php extension:disable "$eid" >/dev/null 2>&1 || true
@@ -54,13 +54,13 @@ trap cleanup EXIT
 tmp="$(mktemp -d)"
 
 # --- WordPress -------------------------------------------------------------------------------
-docker exec "$wp_c" rm -rf /var/www/html/wp-content/plugins/edge-images-for-yootheme-pro
-docker cp "$root/dist/wordpress/edge-images-for-yootheme-pro" "$wp_c:/var/www/html/wp-content/plugins/"
-docker exec "$wp_c" chown -R 33:33 /var/www/html/wp-content/plugins/edge-images-for-yootheme-pro
-wp plugin activate edge-images-for-yootheme-pro >/dev/null
+docker exec "$wp_c" rm -rf /var/www/html/wp-content/plugins/yoolab-edge-images-for-yootheme-pro
+docker cp "$root/dist/wordpress/yoolab-edge-images-for-yootheme-pro" "$wp_c:/var/www/html/wp-content/plugins/"
+docker exec "$wp_c" chown -R 33:33 /var/www/html/wp-content/plugins/yoolab-edge-images-for-yootheme-pro
+wp plugin activate yoolab-edge-images-for-yootheme-pro >/dev/null
 wp_mode test
 # The sandbox is shared: make a concurrent deactivation visible instead of a confusing FAIL.
-check "WP plugin active and setting = test" "$([[ $(wp plugin list --name=edge-images-for-yootheme-pro --field=status) == active && $(wp eval 'echo json_decode((string) get_theme_mod("config"), true)["edge_images"] ?? "";') == test ]] && echo 1 || echo 0)" "precondition"
+check "WP plugin active and setting = test" "$([[ $(wp plugin list --name=yoolab-edge-images-for-yootheme-pro --field=status) == active && $(wp eval 'echo json_decode((string) get_theme_mod("config"), true)["edge_images"] ?? "";') == test ]] && echo 1 || echo 0)" "precondition"
 
 # Quota estimate: start the month's usage file from scratch, so one page render can be checked.
 usage_file="/var/www/html/wp-content/uploads/yootheme/edge-images/usage-$(date -u +%Y-%m).txt"
@@ -138,7 +138,7 @@ docker exec "$jm_c" chown -R www-data:www-data /var/www/html/plugins/system/edge
 eid="$(jm_eid || true)"
 if [[ -z "$eid" ]]; then
     docker exec "$jm_c" php cli/joomla.php extension:discover >/dev/null 2>&1
-    new="$(docker exec "$jm_c" php cli/joomla.php extension:discover:list 2>/dev/null | awk '/Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}')"
+    new="$(docker exec "$jm_c" php cli/joomla.php extension:discover:list 2>/dev/null | awk '/Yoolab Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}')"
     docker exec "$jm_c" php cli/joomla.php extension:discover:install --eid="$new" >/dev/null 2>&1
     eid="$(jm_eid)"
 fi

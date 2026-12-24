@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <extension type="plugin" group="system" method="upgrade">
-    <name>System - Edge Images for YOOtheme Pro</name>
+    <name>System - Yoolab Edge Images for YOOtheme Pro</name>
     <author>Lucas C.S.</author>
     <authorEmail>lucascs@protonmail.com</authorEmail>
     <authorUrl>https://github.com/lucascouts</authorUrl>
@@ -31,6 +31,6 @@
     <!-- Joomla's update feed. bin/build.sh writes this file; attach it to every GitHub release, so
          "latest" always names the newest. No spaces or line breaks inside <server>. -->
     <updateservers>
-        <server type="extension" name="Edge Images for YOOtheme Pro">https://github.com/yoolab-dev/edge-images-for-yootheme-pro/releases/latest/download/edge-images-for-yootheme-pro-joomla-update.xml</server>
+        <server type="extension" name="Yoolab Edge Images for YOOtheme Pro">https://github.com/yoolab-dev/yoolab-edge-images-for-yootheme-pro/releases/latest/download/yoolab-edge-images-for-yootheme-pro-joomla-update.xml</server>
     </updateservers>
 </extension>

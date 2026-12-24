@@ -26,7 +26,7 @@ final class ThemeVersion
     /** Plain text: escape it where it is printed. */
     public static function message(mixed $version): string
     {
-        return 'Edge Images for YOOtheme Pro is inactive: it needs YOOtheme Pro ' . self::MINIMUM . ' or later, and this site runs '
+        return 'Yoolab Edge Images for YOOtheme Pro is inactive: it needs YOOtheme Pro ' . self::MINIMUM . ' or later, and this site runs '
             . (is_string($version) && $version !== '' ? $version : 'an unknown version')
             . '. Older versions have critical security holes: update YOOtheme Pro.';
     }

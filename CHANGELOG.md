@@ -19,6 +19,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **New name: Yoolab Edge Images for YOOtheme Pro** (was Edge Images for YOOtheme Pro). The
+  repository, the release files and the Joomla update feed start with
+  `yoolab-edge-images-for-yootheme-pro`. Settings, `EDGE_IMAGES_R2_*` names and the `X-Edge-Images`
+  header do not change.
+  - WordPress: the plugin folder and text domain are now `yoolab-edge-images-for-yootheme-pro`, so
+    WordPress sees 0.3.1 and older as another plugin. Install and activate the new copy, then
+    deactivate and delete the older one; the new copy waits while the older one is active.
+  - Joomla: same element (`edgeimages`), so the new version installs over the old one.
 - **Requires YOOtheme Pro 5.0.60 or later.** Older versions have critical security holes, one of
   them in the image handler this plugin builds on (CVE-2026-102785, CVE-2026-154967). Below 5.0.60
   the plugin stays inactive and images keep YOOtheme's own URLs. A notice in the WordPress admin

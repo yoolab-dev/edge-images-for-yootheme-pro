@@ -1,4 +1,4 @@
-# Edge Images for YOOtheme Pro
+# Yoolab Edge Images for YOOtheme Pro
 
 Serves YOOtheme Pro's resized images (thumbnails, srcset widths, WebP/AVIF) through
 **Cloudflare Image Transformations** instead of generating them with GD on your server. For
@@ -168,7 +168,7 @@ from the server. Give `/yootheme/cache/` the same long lifetime there, e.g.:
 ```bash
 composer install           # dev tools only; versions locked (same as dark-mode)
 composer check             # pint + phpstan level 8 + pest
-bin/build.sh               # dist/edge-images-for-yootheme-pro-{wordpress,joomla}-<VERSION>.zip, the Joomla update
+bin/build.sh               # dist/yoolab-edge-images-for-yootheme-pro-{wordpress,joomla}-<VERSION>.zip, the Joomla update
                            # feed (…-joomla-update.xml, attach it to every release) + SHA256SUMS
 dev/clean-install.sh       # installs both zips on a fresh WordPress + Joomla and smoke-tests them
 tests/sandbox/run.sh       # integration test on the shared sandbox (see the script header)

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds installable packages into dist/:
-#   edge-images-for-yootheme-pro-wordpress-<version>.zip  (folder edge-images-for-yootheme-pro/ inside)
-#   edge-images-for-yootheme-pro-joomla-<version>.zip     (manifest at the zip root, as Joomla expects)
-#   edge-images-for-yootheme-pro-joomla-update.xml        (Joomla update feed: attach it to every release)
+#   yoolab-edge-images-for-yootheme-pro-wordpress-<version>.zip  (folder yoolab-edge-images-for-yootheme-pro/ inside)
+#   yoolab-edge-images-for-yootheme-pro-joomla-<version>.zip     (manifest at the zip root, as Joomla expects)
+#   yoolab-edge-images-for-yootheme-pro-joomla-update.xml        (Joomla update feed: attach it to every release)
 #   SHA256SUMS                                             (target "all")
 # Reproducible: dates and file times come from the last commit and entries are sorted, so the
 # same commit gives the same zip bytes.
@@ -26,7 +26,7 @@ fi
 epoch="${SOURCE_DATE_EPOCH:-$epoch}"
 date="$(date -u -d "@$epoch" +%Y-%m-%d)"
 dist="$root/dist"
-product="edge-images-for-yootheme-pro"
+product="yoolab-edge-images-for-yootheme-pro"
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
     echo "build: invalid version '$version'" >&2
@@ -73,8 +73,8 @@ update_xml() {
 <?xml version="1.0" encoding="utf-8"?>
 <updates>
     <update>
-        <name>System - Edge Images for YOOtheme Pro</name>
-        <description>Edge Images for YOOtheme Pro $version</description>
+        <name>System - Yoolab Edge Images for YOOtheme Pro</name>
+        <description>Yoolab Edge Images for YOOtheme Pro $version</description>
         <element>edgeimages</element>
         <type>plugin</type>
         <folder>system</folder>

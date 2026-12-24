@@ -37,7 +37,7 @@ return new class () implements InstallerScriptInterface {
         }
 
         Factory::getApplication()->enqueueMessage(
-            htmlspecialchars('Edge Images for YOOtheme Pro needs PHP 8.3 or newer (this site runs ' . PHP_VERSION . '). Nothing was installed.', ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars('Yoolab Edge Images for YOOtheme Pro needs PHP 8.3 or newer (this site runs ' . PHP_VERSION . '). Nothing was installed.', ENT_QUOTES, 'UTF-8'),
             'error',
         );
 

@@ -8,7 +8,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 compose=(docker compose -p yooedge-pilot-jm -f "$here/compose.jm.yml")
 image="mariadb:lts@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021"
 cli() { taskset -c 0-7 "${compose[@]}" exec -T -u www-data app php cli/joomla.php "$@"; }
-plugin_id() { cli extension:list --type=plugin 2>/dev/null | awk '/Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}'; }
+plugin_id() { cli extension:list --type=plugin 2>/dev/null | awk '/Yoolab Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}'; }
 
 case "${1:?command}" in
   seed)
@@ -26,7 +26,7 @@ case "${1:?command}" in
     taskset -c 0-7 "${compose[@]}" up -d --wait db app
     if [[ -z "$(plugin_id)" ]]; then
         cli extension:discover >/dev/null
-        new="$(cli extension:discover:list 2>/dev/null | awk '/Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}')"
+        new="$(cli extension:discover:list 2>/dev/null | awk '/Yoolab Edge Images for YOOtheme Pro/{for(i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/) {print $i; exit}}')"
         cli extension:discover:install --eid="$new" >/dev/null
     fi
     cli extension:enable "$(plugin_id)" >/dev/null

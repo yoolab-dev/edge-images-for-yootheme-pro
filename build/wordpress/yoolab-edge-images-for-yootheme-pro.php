@@ -1,13 +1,13 @@
 <?php
 /**
- * Plugin Name: Edge Images for YOOtheme Pro
+ * Plugin Name: Yoolab Edge Images for YOOtheme Pro
  * Description: Serves YOOtheme Pro's resized images through Cloudflare Image Transformations instead of generating them on your server. Not affiliated with YOOtheme GmbH.
  * Version: {{VERSION}}
  * Author: Lucas C.S.
  * Author URI: https://github.com/lucascouts
  * License: MIT
  * License URI: https://opensource.org/license/mit
- * Text Domain: edge-images-for-yootheme-pro
+ * Text Domain: yoolab-edge-images-for-yootheme-pro
  * Requires at least: 6.4
  * Requires PHP: 8.3
  */
@@ -24,6 +24,25 @@ use YOOtheme\Application;
 use YOOtheme\Config;
 
 use function YOOtheme\app;
+
+// Up to 0.3.1 the plugin lived in the folder edge-images-for-yootheme-pro, so WordPress sees that copy
+// as another plugin. Both must never run at once (same classes and hooks): this one waits until the
+// older one is deactivated. Nothing to migrate: the setting lives in YOOtheme's theme configuration.
+if (
+    in_array('edge-images-for-yootheme-pro/edge-images-for-yootheme-pro.php', (array) get_option('active_plugins', []), true)
+    || (is_multisite() && isset(((array) get_site_option('active_sitewide_plugins', []))['edge-images-for-yootheme-pro/edge-images-for-yootheme-pro.php']))
+) {
+    add_action('admin_notices', static function (): void {
+        if (current_user_can('activate_plugins')) {
+            printf(
+                '<div class="notice notice-warning"><p>%s</p></div>',
+                esc_html('Yoolab Edge Images for YOOtheme Pro: the older copy of this plugin, "Edge Images for YOOtheme Pro", is still active, so this copy waits. Deactivate and delete the older copy: your settings are kept.'),
+            );
+        }
+    });
+
+    return;
+}
 
 require __DIR__ . '/vendor/autoload.php';
 
@@ -42,7 +61,7 @@ add_action('plugins_loaded', function () {
 
     OriginFallback::log($target, $_SERVER);
     nocache_headers();
-    wp_safe_redirect($target, 302, 'Edge Images for YOOtheme Pro');
+    wp_safe_redirect($target, 302, 'Yoolab Edge Images for YOOtheme Pro');
     exit();
 }, 0);
 

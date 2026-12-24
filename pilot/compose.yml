@@ -23,7 +23,7 @@ x-env: &env
 
 x-vols: &vols
   - html:/var/www/html
-  - ../dist/wordpress/edge-images-for-yootheme-pro:/var/www/html/wp-content/plugins/edge-images-for-yootheme-pro:ro
+  - ../dist/wordpress/yoolab-edge-images-for-yootheme-pro:/var/www/html/wp-content/plugins/yoolab-edge-images-for-yootheme-pro:ro
 
 services:
   db:

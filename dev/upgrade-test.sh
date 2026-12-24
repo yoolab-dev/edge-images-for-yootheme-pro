@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Upgrade test: installs the published release FROM (default 0.2.0, downloaded from GitHub and
+# Upgrade test: installs the published release FROM (default 0.3.1, downloaded from GitHub and
 # checked against its SHA256SUMS) on a disposable WordPress + Joomla with YOOtheme Pro, then
 # upgrades to dist/<VERSION> through each CMS's own installer, the way a site owner would. Checks:
 #   - before and after: version, active/enabled, transform URLs on a builder page (Test header);
@@ -11,16 +11,20 @@
 # Uses the dev/clean-install stack (ports 8462/8463); created fresh and removed on exit, volumes
 # included (KEEP=1 leaves it running). Never touches the shared sandbox.
 #
-# Usage: bin/build.sh && dev/upgrade-test.sh   (FROM=0.3.0 and the 0.3.1 NEW_CHECK by default)
+# Usage: bin/build.sh && dev/upgrade-test.sh   (FROM=0.3.1 by default)
+# WordPress: up to 0.3.1 the plugin had another folder (FROM_PRODUCT), so the new copy is installed next
+# to the old one, must wait while that one is active, and takes over once it is deleted.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 compose=(docker compose -f "$root/dev/clean-install/compose.yml")
-product=edge-images-for-yootheme-pro
-repo=yoolab-dev/edge-images-for-yootheme-pro
-from="${FROM:-0.3.0}"
-# 0.3.1: transform URLs carry the source version (?v=); 0.3.0 ignored the third argument.
-new_check="${NEW_CHECK:-str_contains(\\YooEdge\\TransformUrl::build(['width' => '1'], '/a.jpg', 'ab'), '?v=ab')}"
+product=yoolab-edge-images-for-yootheme-pro
+repo="${REPO:-yoolab-dev/yoolab-edge-images-for-yootheme-pro}"
+from="${FROM:-0.3.1}"
+# Name of the release files and of the WordPress folder in FROM.
+from_product="${FROM_PRODUCT:-edge-images-for-yootheme-pro}"
+# ThemeVersion (the YOOtheme version lock) does not exist up to 0.3.1.
+new_check="${NEW_CHECK:-class_exists('YooEdge\\\\ThemeVersion')}"
 to="$(tr -d '[:space:]' < "$root/VERSION")"
 # probe_php <autoload path relative to the web root>: PHP for a throwaway web probe.
 probe_php() {
@@ -63,19 +67,29 @@ wp core install --url=http://localhost:8462 --title="Edge Images upgrade" --admi
     --admin_password=clean-local-123 --admin_email=admin@example.test --skip-email >/dev/null
 wp theme install /pkg/yootheme.zip --activate >/dev/null
 wp rewrite structure '/%postname%/' --hard >/dev/null
-wp plugin install "/pkg/dist/upgrade-from/$product-wordpress-$from.zip" --activate >/dev/null
+wp plugin install "/pkg/dist/upgrade-from/$from_product-wordpress-$from.zip" --activate >/dev/null
 wp eval "set_theme_mod('config', json_encode(['edge_images' => 'test']));" >/dev/null
 layout='<!-- {"type":"layout","children":[{"type":"section","children":[{"type":"row","children":[{"type":"column","children":[{"type":"image","props":{"image":"wp-content/themes/yootheme/assets/images/element-image-placeholder.png","image_width":300,"image_height":200}}]}]}]}]} -->'
 page_id="$(wp post create --post_type=page --post_status=publish --post_title='Edge upgrade' --post_content="$layout" --porcelain)"
 wurl="$(wp eval "echo get_permalink($page_id);")" # ?page_id= would answer 301 with permalinks on
 wusage=/var/www/html/wp-content/uploads/yootheme/edge-images
 
-check "WP $from installed" "$([[ $(wp plugin get "$product" --field=version) == "$from" ]] && echo 1 || echo 0)" "url=$wurl"
+check "WP $from installed" "$([[ $(wp plugin get "$from_product" --field=version) == "$from" ]] && echo 1 || echo 0)" "url=$wurl"
 check "WP $from rewrites with the test header" "$([[ $(count '/cdn-cgi/image/' "$(curl -s -H 'X-Edge-Images: 1' "$wurl")") -gt 0 ]] && echo 1 || echo 0)" "builder image → /cdn-cgi/image/"
 
-wp plugin install "/pkg/dist/$product-wordpress-$to.zip" --force >/dev/null
+wp plugin install "/pkg/dist/$product-wordpress-$to.zip" --force --activate >/dev/null
+if [[ "$from_product" != "$product" ]]; then
+    # shellcheck disable=SC2016 # PHP code: $ is expanded by PHP, not here.
+    notice="$(wp --user=admin eval 'do_action("admin_notices");' || true)"
+    code="$(curl -s -o /dev/null -w '%{http_code}' "$wurl")"
+    check "WP new copy waits while the old one is active" "$([[ $notice == *"this copy waits"* && $code == 200 ]] && echo 1 || echo 0)" "code=$code"
+    wp plugin deactivate "$from_product" >/dev/null
+    wp plugin delete "$from_product" >/dev/null
+    notice="$(wp --user=admin eval 'do_action("admin_notices");' || true)"
+    check "WP old copy deleted, notice gone" "$([[ $notice != *"this copy waits"* ]] && ! wp plugin is-installed "$from_product" && echo 1 || echo 0)" ""
+fi
 status="$(wp plugin get "$product" --field=status)"; version="$(wp plugin get "$product" --field=version)"
-check "WP upgraded in place" "$([[ $status == active && $version == "$to" ]] && echo 1 || echo 0)" "status=$status version=$version"
+check "WP new version active" "$([[ $status == active && $version == "$to" ]] && echo 1 || echo 0)" "status=$status version=$version"
 mode="$(wp eval 'echo json_decode((string) get_theme_mod("config"), true)["edge_images"] ?? "";')"
 check "WP setting kept" "$([[ $mode == test ]] && echo 1 || echo 0)" "edge_images=$mode"
 curl -s -o /dev/null "$wurl"
@@ -97,7 +111,7 @@ jversion() { jsql "SELECT CONCAT(enabled, ' ', JSON_UNQUOTE(JSON_EXTRACT(manifes
 jrun -u www-data joomla cp /pkg/yootheme.zip tmp/yootheme.zip
 jcli extension:install --path=tmp/yootheme.zip >/dev/null
 jsql "UPDATE ${prefix}template_styles SET home = IF(template='yootheme', '1', '0') WHERE client_id = 0;"
-jrun -u www-data joomla cp "/pkg/dist/upgrade-from/$product-joomla-$from.zip" tmp/edge-old.zip
+jrun -u www-data joomla cp "/pkg/dist/upgrade-from/$from_product-joomla-$from.zip" tmp/edge-old.zip
 jcli extension:install --path=tmp/edge-old.zip >/dev/null
 jsql "UPDATE ${prefix}extensions SET enabled = 1 WHERE type = 'plugin' AND folder = 'system' AND element = 'edgeimages';"
 # Setting "test" in the default YOOtheme style, and a builder article with one image.

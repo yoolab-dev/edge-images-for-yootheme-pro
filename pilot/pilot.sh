@@ -22,7 +22,7 @@ case "${1:?command}" in
     done
     ;;
   up)
-    [[ -d "$here/../dist/wordpress/edge-images-for-yootheme-pro" ]] || "$here/../bin/build.sh" wordpress 0.1.0-dev >/dev/null
+    [[ -d "$here/../dist/wordpress/yoolab-edge-images-for-yootheme-pro" ]] || "$here/../bin/build.sh" wordpress 0.1.0-dev >/dev/null
     taskset -c 0-7 "${compose[@]}" up -d --wait db app
     if [[ "$(wp option get siteurl)" != "$site" ]]; then
         wp search-replace "$lab" "$site" --all-tables --skip-columns=guid --report-changed-only

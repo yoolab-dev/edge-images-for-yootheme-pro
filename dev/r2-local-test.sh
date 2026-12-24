@@ -17,7 +17,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 compose=(docker compose -f "$root/dev/clean-install/compose.yml")
-product=edge-images-for-yootheme-pro
+product=yoolab-edge-images-for-yootheme-pro
 version="$(tr -d '[:space:]' < "$root/VERSION")"
 public=https://img.r2.test/yootheme-cache/
 rc=0
