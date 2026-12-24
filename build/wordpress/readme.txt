@@ -32,7 +32,7 @@ Requires YOOtheme Pro 5.0 (sold separately by YOOtheme GmbH). For the On and Tes
 
 Edge Images for YOOtheme Pro is not affiliated with or endorsed by YOOtheme GmbH. "YOOtheme" is a trademark of its owners. "Cloudflare" is a trademark of Cloudflare, Inc.
 
-Source code, issues and a Joomla version: https://github.com/lvl99pro/edge-images-for-yootheme-pro
+Source code, issues and a Joomla version: https://github.com/yoolab-dev/edge-images-for-yootheme-pro
 
 == Installation ==
 
@@ -71,7 +71,7 @@ Cloudflare terms: https://www.cloudflare.com/website-terms/ · privacy policy: h
 
 == Changelog ==
 
-The full changelog is in CHANGELOG.md on GitHub: https://github.com/lvl99pro/edge-images-for-yootheme-pro/blob/main/CHANGELOG.md
+The full changelog is in CHANGELOG.md on GitHub: https://github.com/yoolab-dev/edge-images-for-yootheme-pro/blob/main/CHANGELOG.md
 
 = 0.3.1 =
 * Fix: an image replaced under the same file name now gets new Cloudflare URLs at once, instead of showing the old version until the cache expires.

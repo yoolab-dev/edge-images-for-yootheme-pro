@@ -17,7 +17,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 compose=(docker compose -f "$root/dev/clean-install/compose.yml")
 product=edge-images-for-yootheme-pro
-repo=lvl99pro/edge-images-for-yootheme-pro
+repo=yoolab-dev/edge-images-for-yootheme-pro
 from="${FROM:-0.3.0}"
 # 0.3.1: transform URLs carry the source version (?v=); 0.3.0 ignored the third argument.
 new_check="${NEW_CHECK:-str_contains(\\YooEdge\\TransformUrl::build(['width' => '1'], '/a.jpg', 'ab'), '?v=ab')}"
