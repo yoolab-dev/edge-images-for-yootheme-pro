@@ -127,7 +127,7 @@ cc=$(awk -F': ' 'tolower($1)=="cache-control"{print $2}' "$tmp/probe.h" | tr -d 
 probe_file "$key"
 check "WP cache mode marks a generated variant immutable" "$([[ $url == */wp-content/uploads/yootheme/cache/*\?src=* && $code == 200 && $type == image/webp && $cc == 'public, max-age=31536000, immutable' ]] && echo 1 || echo 0)" "$code $type, Cache-Control: $cc"
 desc=$(wp eval '\YOOtheme\Event::emit("customizer.init"); echo \YOOtheme\app(\YOOtheme\Config::class)->get("customizer.panels.advanced.fields.edge_images.description");' || true)
-check "WP customizer has no pretty-URL warning (permalinks on)" "$([[ $desc != *"Cache mode is inactive"* ]] && echo 1 || echo 0)" "description checked"
+check "WP customizer has no pretty-URL warning (permalinks on)" "$([[ $desc != *"Cache and R2 modes are inactive"* ]] && echo 1 || echo 0)" "description checked"
 wp_mode ''
 
 # --- Joomla ----------------------------------------------------------------------------------

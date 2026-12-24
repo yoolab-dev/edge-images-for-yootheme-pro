@@ -14,6 +14,9 @@ All notable changes to this project are documented here. The format follows
   (Joomla), never from the theme configuration. Uploads run after the response, a few per request,
   and pause for five minutes after a failure. Signed with AWS Signature V4, no SDK.
 
+- Joomla shows new versions under System → Update → Extensions. Sites on 0.3.1 or older have to
+  install the next version by hand once.
+
 ### Changed
 
 - **Requires YOOtheme Pro 5.0.60 or later.** Older versions have critical security holes, one of

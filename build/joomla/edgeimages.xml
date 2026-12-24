@@ -28,4 +28,9 @@
             </fieldset>
         </fields>
     </config>
+    <!-- Joomla's update feed. bin/build.sh writes this file; attach it to every GitHub release, so
+         "latest" always names the newest. No spaces or line breaks inside <server>. -->
+    <updateservers>
+        <server type="extension" name="Edge Images for YOOtheme Pro">https://github.com/yoolab-dev/edge-images-for-yootheme-pro/releases/latest/download/edge-images-for-yootheme-pro-joomla-update.xml</server>
+    </updateservers>
 </extension>

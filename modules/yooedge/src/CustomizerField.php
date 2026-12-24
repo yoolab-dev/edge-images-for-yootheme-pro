@@ -23,7 +23,7 @@ final class CustomizerField
     public const SITE_URL_KEY = 'edgeimages.siteUrl';
     private const FIELDS = 'customizer.panels.advanced.fields';
     public const R2_STORAGE_KEY = 'edge_images.r2_check';
-    public const CACHE_NEEDS_PRETTY_URLS = 'Cache mode is inactive on this site: it needs WordPress permalinks'
+    public const CACHE_NEEDS_PRETTY_URLS = 'Cache and R2 modes are inactive on this site: they need WordPress permalinks'
         . ' or Joomla SEF URLs with URL rewriting.';
 
     public function __construct(private Config $config) {}
@@ -47,14 +47,13 @@ final class CustomizerField
             return;
         }
 
-        $fields[self::NAME]['description'] .= ' ' . ZoneCheck::describe($this->zoneStatus())
-            . ' ' . UsageMeter::describe(UsageMeter::usage(ResolveListener::usageDir($this->config), time()));
+        $r2 = $this->config->get(Mode::CONFIG_KEY) === Mode::R2;
+        // R2 mode does not use Image Transformations: its own status replaces the zone check and quota.
+        $fields[self::NAME]['description'] .= ' ' . ($r2 ? $this->r2Status() : ZoneCheck::describe($this->zoneStatus())
+            . ' ' . UsageMeter::describe(UsageMeter::usage(ResolveListener::usageDir($this->config), time())));
 
         if (!$this->config->get(Mode::PRETTY_URLS_KEY)) {
             $fields[self::NAME]['description'] .= ' ' . self::CACHE_NEEDS_PRETTY_URLS;
-        }
-        if ($this->config->get(Mode::CONFIG_KEY) === Mode::R2) {
-            $fields[self::NAME]['description'] .= ' ' . $this->r2Status();
         }
         $this->config->set(self::FIELDS, $fields);
     }

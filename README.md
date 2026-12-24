@@ -156,7 +156,7 @@ from the server. Give `/yootheme/cache/` the same long lifetime there, e.g.:
 - YOOtheme Pro **5.0.60 or later** (tested on 5.0.60). Below it the plugin stays inactive and images
   keep YOOtheme's own URLs: older versions have critical security holes (CVE-2026-102785 in the image
   handler, CVE-2026-154967 in GraphQL). WordPress admins see a notice; both CMSs say so under the setting.
-- PHP 8.3+, WordPress 6.4+ or Joomla 5.
+- PHP 8.3+, WordPress 6.4+ or Joomla 5.4/6.
 - Test/On: the site proxied by Cloudflare with **Images → Transformations → Enable for zone**.
   Free plan: 5,000 unique transformations/month (format/quality do not count), then $0.50/1,000.
 - With **Test** mode: requests that carry `X-Edge-Images` get `Cache-Control: private, no-store`
@@ -168,7 +168,8 @@ from the server. Give `/yootheme/cache/` the same long lifetime there, e.g.:
 ```bash
 composer install           # dev tools only; versions locked (same as dark-mode)
 composer check             # pint + phpstan level 8 + pest
-bin/build.sh               # dist/edge-images-for-yootheme-pro-{wordpress,joomla}-<VERSION>.zip + SHA256SUMS
+bin/build.sh               # dist/edge-images-for-yootheme-pro-{wordpress,joomla}-<VERSION>.zip, the Joomla update
+                           # feed (…-joomla-update.xml, attach it to every release) + SHA256SUMS
 dev/clean-install.sh       # installs both zips on a fresh WordPress + Joomla and smoke-tests them
 tests/sandbox/run.sh       # integration test on the shared sandbox (see the script header)
 ```

@@ -2,6 +2,7 @@
 # Builds installable packages into dist/:
 #   edge-images-for-yootheme-pro-wordpress-<version>.zip  (folder edge-images-for-yootheme-pro/ inside)
 #   edge-images-for-yootheme-pro-joomla-<version>.zip     (manifest at the zip root, as Joomla expects)
+#   edge-images-for-yootheme-pro-joomla-update.xml        (Joomla update feed: attach it to every release)
 #   SHA256SUMS                                             (target "all")
 # Reproducible: dates and file times come from the last commit and entries are sorted, so the
 # same commit gives the same zip bytes.
@@ -63,13 +64,46 @@ stage() {
     echo "build: $zip"
 }
 
+# update_xml: the Joomla update feed for this version (manifest <updateservers>). The PHP minimum
+# matches build/joomla/script.php.
+update_xml() {
+    local zip="$product-joomla-$version.zip" repo="https://github.com/yoolab-dev/$product" sha
+    sha="$(sha512sum "$dist/$zip" | cut -d' ' -f1)"
+    cat >"$dist/$product-joomla-update.xml" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<updates>
+    <update>
+        <name>System - Edge Images for YOOtheme Pro</name>
+        <description>Edge Images for YOOtheme Pro $version</description>
+        <element>edgeimages</element>
+        <type>plugin</type>
+        <folder>system</folder>
+        <client>site</client>
+        <version>$version</version>
+        <infourl title="Release notes">$repo/releases/tag/v$version</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">$repo/releases/download/v$version/$zip</downloadurl>
+        </downloads>
+        <sha512>$sha</sha512>
+        <targetplatform name="joomla" version="(5\.4|6\.\d)"/>
+        <php_minimum>8.3</php_minimum>
+    </update>
+</updates>
+XML
+    echo "build: $dist/$product-joomla-update.xml"
+}
+
 case "$target" in
     wordpress) stage wordpress "$product" ;;
-    joomla) stage joomla edgeimages ;;
+    joomla)
+        stage joomla edgeimages
+        update_xml
+        ;;
     all)
         stage wordpress "$product"
         stage joomla edgeimages
-        (cd "$dist" && sha256sum "$product"-*-"$version".zip > SHA256SUMS)
+        update_xml
+        (cd "$dist" && sha256sum "$product"-*-"$version".zip "$product-joomla-update.xml" > SHA256SUMS)
         echo "build: $dist/SHA256SUMS"
         ;;
     *)
