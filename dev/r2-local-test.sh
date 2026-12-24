@@ -6,7 +6,8 @@
 #   2. fetching an image URL generates the variant, and it is uploaded after the response;
 #   3. next render: every variant is served from the bucket's public URL;
 #   4. variants that exist only locally are uploaded after a page render, then served from R2;
-#   5. a failing R2 (403) pauses uploads, logs once, and URLs stay local.
+#   5. on a YOOtheme Pro version below the minimum the plugin stays inactive;
+#   6. a failing R2 (403) pauses uploads, logs once, and URLs stay local.
 # Deviation from production: no real R2 or custom domain (the signature itself is tested against
 # the AWS CLI in tests/Unit/SigV4Test.php), no Cloudflare in front. Uses the dev/clean-install
 # stack (ports 8462/8463); created fresh and removed on exit (KEEP=1 leaves it running).
@@ -49,7 +50,7 @@ log start "version=$version"
 taskset -c 0-7 "${compose[@]}" up -d --wait wp-db joomla-db >/dev/null 2>&1
 taskset -c 0-7 "${compose[@]}" up -d wordpress joomla >/dev/null 2>&1
 
-# run_scenario <cms> <service> <web root> <page url> <base url> <usage dir>
+# run_scenario <cms> <service> <web root> <page url> <base url> <usage dir> <cache dir> <theme dir>
 run_scenario() {
     local cms="$1" svc="$2" web="$3" page="$4" base="$5" usage="$6" html urls n url code
     sh_in() { "${compose[@]}" exec -T -u www-data "$svc" sh -c "$1"; }
@@ -80,6 +81,17 @@ run_scenario() {
     html="$(curl -sL "$page")"
     check "$cms then served from R2" "$([[ $(count "$public" "$html") -gt 0 && -z $(local_urls "$html" "$base") ]] && echo 1 || echo 0)" ""
 
+    # Below the minimum YOOtheme Pro version the plugin stays inactive (ThemeVersion::MINIMUM).
+    sh_in "sed -i.edge \"s/'version' => '5\.[0-9.]*'/'version' => '5.0.59'/\" $web/$8/config.php"
+    code="$(sh_in "grep -c \"'version' => '5.0.59'\" $web/$8/config.php || true")"
+    sleep 3 # opcache revalidate_freq
+    html="$(curl -sL "$page")"
+    check "$cms stays inactive on YOOtheme Pro 5.0.59" "$([[ $code == 1 && $(count "$public" "$html") == 0 && $(count '/yootheme/cache/' "$html") -gt 0 ]] && echo 1 || echo 0)" "patched=$code r2_urls=$(count "$public" "$html")"
+    sh_in "mv $web/$8/config.php.edge $web/$8/config.php && touch $web/$8/config.php"
+    sleep 3
+    html="$(curl -sL "$page")"
+    check "$cms active again on the supported version" "$([[ $(count "$public" "$html") -gt 0 ]] && echo 1 || echo 0)" "r2_urls=$(count "$public" "$html")"
+
     # R2 refuses: one PUT, a pause, a log line, local URLs.
     sh_in "rm -rf $web/$usage/r2-* $web/fake-r2 && mkdir -p $web/fake-r2 && touch $web/fake-r2/fail"
     curl -sL -o /dev/null "$page"; sleep 1
@@ -104,7 +116,7 @@ wp eval "set_theme_mod('config', json_encode(['edge_images' => 'r2']));" >/dev/n
 layout='<!-- {"type":"layout","children":[{"type":"section","children":[{"type":"row","children":[{"type":"column","children":[{"type":"image","props":{"image":"wp-content/themes/yootheme/assets/images/element-image-placeholder.png","image_width":300,"image_height":200}}]}]}]}]} -->'
 page_id="$(wp post create --post_type=page --post_status=publish --post_title='Edge R2' --post_content="$layout" --porcelain)"
 wurl="$(wp eval "echo get_permalink($page_id);")"
-run_scenario WP wordpress /var/www/html "$wurl" http://localhost:8462 wp-content/uploads/yootheme/edge-images wp-content/uploads/yootheme/cache
+run_scenario WP wordpress /var/www/html "$wurl" http://localhost:8462 wp-content/uploads/yootheme/edge-images wp-content/uploads/yootheme/cache wp-content/themes/yootheme
 
 # --- Joomla -----------------------------------------------------------------------------------
 jrun() { "${compose[@]}" exec -T "$@"; }
@@ -137,7 +149,7 @@ jrun -e PREFIX="$prefix" joomla php -r '
         VALUES (\"Edge R2\", \"edge-r2\", \"<p>Edge R2.</p>\", ?, 1, 2, ?, 0, ?, ?, \"{}\", \"{}\", \"{}\", \"\", \"\", \"{}\", 1, \"*\", 1)")->execute([$layout, $now, $now, $now]);'
 article="$(jsql "SELECT id FROM ${prefix}content WHERE alias = 'edge-r2';")"
 sleep 3 # opcache revalidate_freq after the CLI installs
-run_scenario Joomla joomla /var/www/html "http://127.0.0.1:8463/index.php?option=com_content&view=article&catid=2&id=$article" http://127.0.0.1:8463 media/yootheme/edge-images media/yootheme/cache
+run_scenario Joomla joomla /var/www/html "http://127.0.0.1:8463/index.php?option=com_content&view=article&catid=2&id=$article" http://127.0.0.1:8463 media/yootheme/edge-images media/yootheme/cache templates/yootheme
 
 # --- Logs -------------------------------------------------------------------------------------
 errors="$("${compose[@]}" logs wordpress joomla 2>&1 | grep -E 'PHP (Fatal|Warning|Parse|Deprecated|Notice)' | grep -iE 'edge-images|edgeimages|yooedge|fake-r2' || true)"

@@ -31,6 +31,15 @@ final class ResolveListener
         }
 
         $config = app(Config::class);
+        $version = $config->get(ThemeVersion::CONFIG_KEY);
+
+        if (!ThemeVersion::supported($version)) {
+            if ((string) $config->get(Mode::CONFIG_KEY) !== Mode::OFF) {
+                Log::warnThrottled('yootheme_too_old', ['version' => is_string($version) ? Log::clip($version, 40) : null, 'minimum' => ThemeVersion::MINIMUM], 86400);
+            }
+
+            return $next($path, $parameters, $secure);
+        }
 
         // Quota estimate, in every mode: what transform mode would ask Cloudflare for.
         if (!$config->get('app.isCustomizer')) {

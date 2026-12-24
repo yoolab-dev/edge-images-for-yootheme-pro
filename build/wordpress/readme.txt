@@ -1,7 +1,7 @@
 === Edge Images for YOOtheme Pro ===
 Tags: yootheme, cloudflare, images, cdn, cache
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
 Stable tag: {{VERSION}}
 License: MIT
@@ -28,7 +28,7 @@ Safety nets:
 * A zone check under the setting tells you whether Image Transformations is enabled for your site.
 * A quota estimate under the setting shows how many unique transformations your pages ask for this month, against the 5,000 included in Cloudflare's free plan.
 
-Requires YOOtheme Pro 5.0 (sold separately by YOOtheme GmbH). For the On and Test modes the site must be proxied by Cloudflare with Images → Transformations enabled for the zone.
+Requires YOOtheme Pro 5.0.60 or later (sold separately by YOOtheme GmbH). For the On and Test modes the site must be proxied by Cloudflare with Images → Transformations enabled for the zone.
 
 Edge Images for YOOtheme Pro is not affiliated with or endorsed by YOOtheme GmbH. "YOOtheme" is a trademark of its owners. "Cloudflare" is a trademark of Cloudflare, Inc.
 

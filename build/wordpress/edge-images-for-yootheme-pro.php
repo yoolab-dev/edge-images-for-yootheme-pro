@@ -19,6 +19,7 @@ use YooEdge\Http;
 use YooEdge\Mode;
 use YooEdge\OriginFallback;
 use YooEdge\R2\Settings as R2Settings;
+use YooEdge\ThemeVersion;
 use YOOtheme\Application;
 use YOOtheme\Config;
 
@@ -53,6 +54,15 @@ add_action('after_setup_theme', function () {
     }
 
     Application::getInstance()->load(__DIR__ . '/modules/*/bootstrap.php');
+    // The core checks the version itself and stays inactive; this only tells the admin why.
+    $version = app(Config::class)->get(ThemeVersion::CONFIG_KEY);
+    if (!ThemeVersion::supported($version)) {
+        add_action('admin_notices', static function () use ($version): void {
+            if (current_user_can('update_themes')) {
+                printf('<div class="notice notice-error"><p>%s</p></div>', esc_html(ThemeVersion::message($version)));
+            }
+        });
+    }
     app(Config::class)->set(CustomizerField::SITE_URL_KEY, home_url('/'));
     // Zone check and R2 through the WordPress HTTP API: no redirects, short timeout.
     Http::useTransport(static function (string $method, string $url, array $headers, string $body, int $timeout): array {

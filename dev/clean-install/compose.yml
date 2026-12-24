@@ -22,7 +22,7 @@ x-wp-env: &wp-env
 
 x-wp-vols: &wp-vols
   - wp-html:/var/www/html
-  - ${YOOTHEME_WP_ZIP:-../../../yootheme/yootheme_wp_5.0.58.zip}:/pkg/yootheme.zip:ro
+  - ${YOOTHEME_WP_ZIP:-../../../yootheme/yootheme_wp_5.0.60.zip}:/pkg/yootheme.zip:ro
   - ../../dist:/pkg/dist:ro
 
 services:
@@ -84,7 +84,7 @@ services:
       JOOMLA_ADMIN_EMAIL: admin@example.test
     volumes:
       - joomla-html:/var/www/html
-      - ${YOOTHEME_J_ZIP:-../../../yootheme/yootheme_j_5.0.58.zip}:/pkg/yootheme.zip:ro
+      - ${YOOTHEME_J_ZIP:-../../../yootheme/yootheme_j_5.0.60.zip}:/pkg/yootheme.zip:ro
       - ../../dist:/pkg/dist:ro
 
 volumes:

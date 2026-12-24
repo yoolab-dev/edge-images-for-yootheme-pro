@@ -37,6 +37,16 @@ final class CustomizerField
         }
 
         $fields = self::insert($fields);
+        $version = $this->config->get(ThemeVersion::CONFIG_KEY);
+
+        if (!ThemeVersion::supported($version)) {
+            // The setting stays visible (and saved); the checks below would describe an inactive plugin.
+            $fields[self::NAME]['description'] = htmlspecialchars(ThemeVersion::message($version), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $this->config->set(self::FIELDS, $fields);
+
+            return;
+        }
+
         $fields[self::NAME]['description'] .= ' ' . ZoneCheck::describe($this->zoneStatus())
             . ' ' . UsageMeter::describe(UsageMeter::usage(ResolveListener::usageDir($this->config), time()));
 

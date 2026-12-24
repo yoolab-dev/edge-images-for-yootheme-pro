@@ -26,7 +26,7 @@ and the server never generates a variant. Research: `../docs/research/2026-12-11
 | Freeing disk space: YOOtheme's own Clear Cache, verified with transform mode On | ✅ documented |
 | WordPress Plugin Check (official, 2.2.0): no errors; WordPress.org `readme.txt` (0.3.0) | ✅ |
 | Replaced images get new URLs in transform mode (`?v=` source version, 0.3.1) | ✅ local + live Cloudflare |
-| R2 mode | later (purge not needed: see the source version above) |
+| R2 mode | in development, tested only against a fake R2 (purge not needed: see the source version above) |
 
 ## How it works
 
@@ -153,7 +153,10 @@ from the server. Give `/yootheme/cache/` the same long lifetime there, e.g.:
 
 ## Requirements
 
-- YOOtheme Pro 5.0 (tested 5.0.56/5.0.58), PHP 8.3+, WordPress 6.4+ or Joomla 5.
+- YOOtheme Pro **5.0.60 or later** (tested on 5.0.60). Below it the plugin stays inactive and images
+  keep YOOtheme's own URLs: older versions have critical security holes (CVE-2026-102785 in the image
+  handler, CVE-2026-154967 in GraphQL). WordPress admins see a notice; both CMSs say so under the setting.
+- PHP 8.3+, WordPress 6.4+ or Joomla 5.
 - Test/On: the site proxied by Cloudflare with **Images → Transformations → Enable for zone**.
   Free plan: 5,000 unique transformations/month (format/quality do not count), then $0.50/1,000.
 - With **Test** mode: requests that carry `X-Edge-Images` get `Cache-Control: private, no-store`

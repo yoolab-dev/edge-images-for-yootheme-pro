@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **Requires YOOtheme Pro 5.0.60 or later.** Older versions have critical security holes, one of
+  them in the image handler this plugin builds on (CVE-2026-102785, CVE-2026-154967). Below 5.0.60
+  the plugin stays inactive and images keep YOOtheme's own URLs. A notice in the WordPress admin
+  and a text under the setting (both CMSs) say why.
 - **Requires PHP 8.3 or newer** (was 8.1). PHP 8.1 is out of support and 8.2 ends on 2026-12-31. WordPress refuses to activate the plugin on older PHP (`Requires PHP`); on Joomla the installer now refuses to install or update it there.
 - **Author:** Lucas C.S. (https://github.com/lucascouts) in the WordPress plugin header and the
   Joomla manifest, which showed no author before.

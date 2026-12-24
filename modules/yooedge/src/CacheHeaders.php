@@ -37,7 +37,8 @@ final class CacheHeaders
         $config = app(Config::class);
 
         if (
-            Mode::cache($config->get(Mode::CONFIG_KEY), (bool) $config->get(Mode::PRETTY_URLS_KEY))
+            ThemeVersion::supported($config->get(ThemeVersion::CONFIG_KEY))
+            && Mode::cache($config->get(Mode::CONFIG_KEY), (bool) $config->get(Mode::PRETTY_URLS_KEY))
             && self::applies(
                 $request->getMethod(),
                 $request->getUri()->getPath(),
