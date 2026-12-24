@@ -29,7 +29,7 @@ services:
   wp-db:
     cpuset: "0-7"
     pull_policy: never
-    image: mariadb:lts@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    image: mariadb:lts@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
     environment: { <<: *db-env, MARIADB_DATABASE: wordpress }
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -39,7 +39,7 @@ services:
   wordpress:
     cpuset: "0-7"
     pull_policy: never
-    image: wordpress@sha256:7aa67f566e296026d1c318fd052d8d32dca54382cf834a8083c147a5ecc53f23
+    image: wordpress@sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e
     depends_on: { wp-db: { condition: service_healthy } }
     ports: ["127.0.0.1:8462:80"]
     environment: *wp-env
@@ -48,7 +48,7 @@ services:
   wp-cli:
     cpuset: "0-7"
     pull_policy: never
-    image: wordpress:cli-php8.4@sha256:362b0110c817e7ac79dafadf7d4b12bd78bf8abd5e136f0c302407f400797c41
+    image: wordpress:cli-php8.4@sha256:7da175c88b14338ff0ca9ae97171681b4c6254bec45a0c74fc8e939381835165
     profiles: [tools]
     user: "33:33"
     depends_on: [wordpress]
@@ -58,7 +58,7 @@ services:
   joomla-db:
     cpuset: "0-7"
     pull_policy: never
-    image: mariadb:lts@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    image: mariadb:lts@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
     environment: { <<: *db-env, MARIADB_DATABASE: joomla }
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -68,7 +68,7 @@ services:
   joomla:
     cpuset: "0-7"
     pull_policy: never
-    image: joomla:latest@sha256:94de7bd9aacc0b6474f8c629e40966a4d218be9cfa3b0c5e7c5e35a1ffb010b6
+    image: joomla:latest@sha256:3cf32db257d49ed3927a11964468022c1a2a6107c1a22cd404bd409895a82e7b
     depends_on: { joomla-db: { condition: service_healthy } }
     ports: ["127.0.0.1:8463:80"]
     environment:

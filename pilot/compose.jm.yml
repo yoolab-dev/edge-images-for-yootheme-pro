@@ -20,7 +20,7 @@ x-vols: &vols
 services:
   db:
     <<: *hard
-    image: mariadb:lts@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    image: mariadb:lts@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
     mem_limit: 1g
     environment:
       MARIADB_ROOT_PASSWORD: root-local
@@ -33,7 +33,7 @@ services:
 
   app:
     <<: *hard
-    image: joomla:latest@sha256:94de7bd9aacc0b6474f8c629e40966a4d218be9cfa3b0c5e7c5e35a1ffb010b6
+    image: joomla:latest@sha256:3cf32db257d49ed3927a11964468022c1a2a6107c1a22cd404bd409895a82e7b
     mem_limit: 2g
     depends_on: { db: { condition: service_healthy } }
     volumes: *vols
