@@ -49,6 +49,22 @@ final class Index
         return isset($this->shards[$shard][$relative]);
     }
 
+    /**
+     * Makes sure the index can be written. Call it before uploading: a variant that cannot be
+     * recorded would be uploaded again on every page view.
+     */
+    public function prepare(): void
+    {
+        // phpcs:disable WordPress.WP.AlternativeFunctions -- shared with Joomla, see add().
+        if (!is_dir($this->dir) && !@mkdir($this->dir, 0755, true) && !is_dir($this->dir)) {
+            throw new \RuntimeException('cannot create the R2 index directory');
+        }
+        if (!is_writable($this->dir)) {
+            throw new \RuntimeException('the R2 index directory is not writable');
+        }
+        // phpcs:enable WordPress.WP.AlternativeFunctions
+    }
+
     /** Appends entries under an exclusive lock; concurrent requests may add the same one. */
     public function add(string $relative): void
     {
@@ -56,17 +72,14 @@ final class Index
             throw new \InvalidArgumentException('not a variant path');
         }
 
+        $this->prepare();
         $shard = substr($relative, 0, 2);
         $file = $this->file($shard);
 
         // Plain PHP file calls on purpose: concurrent requests append to the same file, which
         // needs flock(); WP_Filesystem has no locking, and this core is shared with Joomla.
         // phpcs:disable WordPress.WP.AlternativeFunctions
-        if (!is_dir($this->dir) && !mkdir($this->dir, 0755, true) && !is_dir($this->dir)) {
-            throw new \RuntimeException('cannot create the R2 index directory');
-        }
-
-        $handle = fopen($file, 'c+');
+        $handle = @fopen($file, 'c+');
         if ($handle === false) {
             throw new \RuntimeException('cannot open the R2 index');
         }
@@ -77,8 +90,11 @@ final class Index
 
             if (!isset($known[$relative])) {
                 fseek($handle, 0, SEEK_END);
-                fwrite($handle, $relative . "\n");
-                fflush($handle);
+                $line = $relative . "\n";
+                // A full disk: without this check the variant would be uploaded on every page view.
+                if (@fwrite($handle, $line) !== strlen($line) || !fflush($handle)) {
+                    throw new \RuntimeException('cannot write the R2 index');
+                }
                 $known[$relative] = true;
             }
         } finally {

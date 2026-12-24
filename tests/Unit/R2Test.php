@@ -92,3 +92,15 @@ it('stops before any request when settings are incomplete', function () {
     expect(Check::run($s, new Client($s), fn() => [], 1)['reason'])->toContain('EDGE_IMAGES_R2_ACCOUNT_ID')
         ->and($log)->toBe([]);
 });
+
+it('skips an empty constant and an empty environment variable', function () {
+    $s = Settings::resolve(
+        fn() => '',
+        fn(string $n) => $n === 'EDGE_IMAGES_R2_BUCKET' ? 'from-env' : ' ',
+        ['bucket' => 'from-params', 'publicUrl' => 'https://p.example'],
+    );
+
+    expect($s->bucket)->toBe('from-env')
+        ->and($s->publicUrl)->toBe('https://p.example')
+        ->and($s->prefix)->toBe(Settings::DEFAULT_PREFIX);
+});

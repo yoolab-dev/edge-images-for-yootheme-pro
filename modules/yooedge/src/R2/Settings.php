@@ -47,7 +47,13 @@ final class Settings
     {
         $v = [];
         foreach (self::NAMES as $key => $name) {
-            $v[$key] = trim((string) ($constant($name) ?? $env($name) ?? ($params[$key] ?? '')));
+            $v[$key] = '';
+            foreach ([$constant($name), $env($name), $params[$key] ?? ''] as $value) {
+                $v[$key] = trim((string) $value);
+                if ($v[$key] !== '') {
+                    break;
+                }
+            }
         }
 
         return new self(

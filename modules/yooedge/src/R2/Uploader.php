@@ -70,7 +70,8 @@ final class Uploader
             }
 
             // Let the visitor go before talking to R2 (PHP-FPM, LiteSpeed). Elsewhere (mod_php) the
-            // body is already sent, but the connection stays open until the budget below runs out.
+            // body is already sent, but the connection stays open while files upload: up to the budget
+            // below plus one request timeout, since the budget is checked before each file.
             ignore_user_abort(true);
             if (function_exists('fastcgi_finish_request')) {
                 fastcgi_finish_request();
@@ -92,6 +93,7 @@ final class Uploader
      */
     public static function upload(array $relatives, Client $client, Index $index, string $cacheDir, callable $now, callable $clock): array
     {
+        $index->prepare();
         $start = $clock();
         $uploaded = 0;
 
@@ -108,9 +110,8 @@ final class Uploader
                 continue;
             }
 
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file in YOOtheme's cache dir; shared with Joomla.
-            $body = file_get_contents($file);
-            if ($body === false || $body === '') {
+            $body = self::read($file);
+            if ($body === '') {
                 continue;
             }
 
@@ -126,11 +127,38 @@ final class Uploader
                 return ['uploaded' => $uploaded, 'failed' => $reason];
             }
 
-            $index->add($relative);
+            try {
+                $index->add($relative);
+            } catch (\RuntimeException $e) {
+                self::pause($index->dir(), $now());
+
+                throw $e;
+            }
             $uploaded++;
         }
 
         return ['uploaded' => $uploaded, 'failed' => ''];
+    }
+
+    /**
+     * The whole file, or '' to try again on a later request. YOOtheme writes a variant under an
+     * exclusive lock, so a file still being written cannot be locked here: uploading half of it
+     * would publish a cut image, cached for a year.
+     */
+    private static function read(string $file): string
+    {
+        // phpcs:disable WordPress.WP.AlternativeFunctions -- needs flock(); a local file in YOOtheme's cache dir, shared with Joomla.
+        $handle = @fopen($file, 'r');
+        if ($handle === false) {
+            return '';
+        }
+
+        try {
+            return flock($handle, LOCK_SH | LOCK_NB) ? (string) stream_get_contents($handle) : '';
+        } finally {
+            fclose($handle);
+        }
+        // phpcs:enable WordPress.WP.AlternativeFunctions
     }
 
     /** Seconds left in the pause after a failed upload; 0 = uploads allowed. */

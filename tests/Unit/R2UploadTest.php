@@ -178,3 +178,58 @@ it('describes the R2 status for the customizer, escaped', function () {
 it('offers R2 in the setting', function () {
     expect(CustomizerField::field()['options'])->toContain(Mode::R2);
 });
+
+it('leaves a variant that YOOtheme is still writing for a later request', function () {
+    $cache = edgeR2Dir();
+    mkdir("$cache/c6");
+    $index = new Index(edgeR2Dir());
+    $log = [];
+    edgeR2Transport(fn() => ['status' => 200], $log);
+    $upload = fn() => Uploader::upload(['c6/a-c6d9.jpg'], new Client(edgeR2Settings()), $index, $cache, fn() => 0, fn() => 0.0);
+
+    // As file_put_contents(…, LOCK_EX) does: half of the bytes are on disk, the lock is held.
+    $writer = fopen("$cache/c6/a-c6d9.jpg", 'c');
+    flock($writer, LOCK_EX);
+    fwrite($writer, 'first half,');
+    fflush($writer);
+
+    expect($upload())->toBe(['uploaded' => 0, 'failed' => ''])
+        ->and($log)->toBe([])
+        ->and($index->has('c6/a-c6d9.jpg'))->toBeFalse();
+
+    fwrite($writer, 'second half');
+    fclose($writer);
+
+    expect($upload()['uploaded'])->toBe(1)->and($log[0]['body'])->toBe('first half,second half');
+});
+
+it('uploads nothing when the index cannot be written', function () {
+    $cache = edgeR2Dir();
+    mkdir("$cache/c6");
+    file_put_contents("$cache/c6/a-c6d9.jpg", 'jpeg');
+    // A file where the index directory should be: fails for root too, unlike chmod.
+    $blocked = edgeR2Dir() . '/blocked';
+    touch($blocked);
+    $log = [];
+    edgeR2Transport(fn() => ['status' => 200], $log);
+
+    expect(fn() => Uploader::upload(['c6/a-c6d9.jpg'], new Client(edgeR2Settings()), new Index("$blocked/idx"), $cache, fn() => 0, fn() => 0.0))
+        ->toThrow(RuntimeException::class)
+        ->and($log)->toBe([]);
+});
+
+it('pauses when an uploaded variant cannot be recorded', function () {
+    $cache = edgeR2Dir();
+    mkdir("$cache/c6");
+    file_put_contents("$cache/c6/a-c6d9.jpg", 'jpeg');
+    $dir = edgeR2Dir();
+    mkdir("$dir/c6.txt"); // the shard cannot be opened for writing
+    $log = [];
+    edgeR2Transport(fn() => ['status' => 200], $log);
+    $now = time();
+
+    expect(fn() => Uploader::upload(['c6/a-c6d9.jpg'], new Client(edgeR2Settings()), new Index($dir), $cache, fn() => $now, fn() => 0.0))
+        ->toThrow(RuntimeException::class)
+        ->and($log)->toHaveCount(1)
+        ->and(Uploader::pausedUntil($dir, $now))->toBe(Uploader::BACKOFF_SECONDS);
+});
